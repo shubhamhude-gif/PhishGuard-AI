@@ -1,0 +1,19 @@
+{
+  "timestamp": "20261211_230611",
+  "test_samples": 87,
+  "accuracy": 0.9770114942528736,
+  "precision": 0.9779498006098991,
+  "recall": 0.9770114942528736,
+  "f1": 0.9769562334217505,
+  "confusion_matrix": [
+    [
+      38,
+      2
+    ],
+    [
+      0,
+      47
+    ]
+  ],
+  "classification_report": "              precision    recall  f1-score   support\n\n      Benign     1.0000    0.9500    0.9744        40\n    Phishing     0.9592    1.0000    0.9792        47\n\n    accuracy                         0.9770        87\n   macro avg     0.9796    0.9750    0.9768        87\nweighted avg     0.9779    0.9770    0.9770        87\n"
+}
