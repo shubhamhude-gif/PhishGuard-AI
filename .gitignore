@@ -118,6 +118,9 @@ models/clip/*.pth
 *.onnx
 *.safetensors
 
+# Local model backups (weights stay local; do not commit duplicates)
+models/*backup*/
+
 # Keep model config files
 !models/bert/config.json
 !models/bert/tokenizer_config.json
