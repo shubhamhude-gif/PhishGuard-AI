@@ -116,6 +116,7 @@ models/clip/*.pth
 *.pickle
 *.joblib
 *.onnx
+*.safetensors
 
 # Keep model config files
 !models/bert/config.json
