@@ -53,8 +53,8 @@ docs/             scoring, documentation, phase reports
 
 ## Models & data (actual)
 
-- **BERT**: local checkpoint in `models/bert` (fine-tuned earlier on 580 URLs; test accuracy ≈0.977 on that small split — see `results/bert/`).
-- **Baseline ML**: sklearn RandomForest trained on the enhanced 10,088-URL domain-split dataset (`models/baseline/baseline_metrics.json`; test F1 ≈0.795).
+- **BERT**: local checkpoint in `models/bert` fine-tuned on the enhanced 10,088-URL set — test accuracy 0.9050 / F1 0.9049 (`results/bert_enhanced/`); previous checkpoint backed up locally
+- **Baseline ML**: sklearn RandomForest trained on the same enhanced dataset (`models/baseline/baseline_metrics.json`; test accuracy ≈0.798, F1 ≈0.795)
 - **Enhanced dataset**: `data/datasets/urls/processed_enhanced/` — 10,088 URLs (4,850 phishing / 5,238 benign), domain-grouped splits, sources include Tranco, PhishTank/OpenPhish feed, and the Phishing Army public blocklist.
 
 ## Documentation

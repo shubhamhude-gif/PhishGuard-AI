@@ -41,7 +41,7 @@ models:
   bert:
     model_path: "models/bert/"
     model_name: "bert-base-uncased"
-    max_length: 128
+    max_length: 64  # matches enhanced-dataset fine-tune (train_bert.py --max-length 64)
     device: "cpu"  # Options: "cpu", "cuda", "mps" (for Mac M1/M2)
     batch_size: 1
     threshold_suspicious: 0.5

@@ -28,7 +28,7 @@ Key design choice: **modular engines behind a shared contract** (`ModuleResult`/
 
 | Component | What it does | Training data |
 |---|---|---|
-| BERT URL classifier | Binary phishing/benign text classification of URLs | Fine-tuned `bert-base-uncased`; original run on 580 URLs, retrained on enhanced 10,088-URL set (see metrics below) |
+| BERT URL classifier | Binary phishing/benign text classification of URLs | Fine-tuned `bert-base-uncased` on the enhanced 10,088-URL set (2 epochs, max_length 64) |
 | Baseline RandomForest | Comparison/ensemble signal on 20 engineered URL features | Same enhanced dataset, domain-grouped splits |
 | URL feature extractor | Deterministic indicators (length, entropy, IP host, keywords, brand impersonation, TLS, etc.) | Rule-based, no training |
 | OCR (Tesseract) | Text/URL extraction from images | External binary, optional |
@@ -57,13 +57,18 @@ Key design choice: **modular engines behind a shared contract** (`ModuleResult`/
 
 ## 6. Evaluation (actual measured values)
 
-See `models/baseline/baseline_metrics.json` and `results/bert*/test_results_*.json`.
+All numbers below are measured on the **same enhanced test split** (n = 1,495, domain-grouped, no leakage) unless noted.
 
-- Baseline RandomForest (enhanced test set, n=1,495): accuracy ≈0.798, F1 ≈0.795
-- BERT (580-URL original test, n=87): accuracy 0.977, F1 0.977 — small test set, treat as indicative only
-- BERT retrained on enhanced set: see latest `results/bert_enhanced/test_results_*.json` for measured values
+| Model | Accuracy | Precision | Recall | F1 | Notes |
+|---|---|---|---|---|---|
+| BERT (bert-base-uncased, fine-tuned, 2 epochs, CPU) | 0.9050 | 0.9055 | 0.9050 | 0.9049 | Confusion matrix: TN 729, FP 56, FN 86, TP 624 |
+| RandomForest baseline (20 URL features) | 0.7980 | 0.7663 | 0.8268 | 0.7954 | Selected over LogisticRegression (val F1 0.828 vs 0.811) |
 
-Always quote the confusion matrix and note class balance; do not claim accuracy on data the model trained on.
+- BERT validation F1: 0.9271; baseline validation F1: 0.8277
+- Earlier BERT run (580 URLs, test n=87): accuracy 0.977 — small test set, superseded by the enhanced run above
+- Artifacts: `results/bert_enhanced/test_results_*.json`, `models/baseline/baseline_metrics.json`
+
+Takeaway for viva: BERT outperforms the feature baseline by ~11 F1 points on unseen domains, justifying the deep-model component while the baseline remains useful as a fast comparison/ensemble signal.
 
 ## 7. Security
 

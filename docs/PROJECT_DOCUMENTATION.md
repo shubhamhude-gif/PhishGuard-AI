@@ -35,7 +35,7 @@ Every scan records: user, scan type, input, verdict, risk score, confidence, ext
 
 | Model | Role | Status |
 |---|---|---|
-| Fine-tuned BERT (`models/bert`) | URL phishing classification | Trained earlier; smoke-verified locally (benign→safe, phishing→malicious) |
+| Fine-tuned BERT (`models/bert`) | URL phishing classification | Retrained on enhanced 10,088-URL set; test acc 0.9050 / F1 0.9049 (n=1,495). Previous 580-URL checkpoint backed up at `models/bert_backup_580/` (local only) |
 | Baseline RandomForest (`models/baseline`) | Comparison/ensemble signal | Trained on enhanced dataset; val acc 0.829, test F1 ≈0.795 |
 | URL feature extractor | Explainable lexical features | Deterministic, no fabrication |
 | OCR/QR/logo/video analyzers | Media signals | Functional; OCR needs Tesseract binary; CLIP optional |
