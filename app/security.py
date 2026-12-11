@@ -5,6 +5,7 @@ from __future__ import annotations
 import ipaddress
 import os
 import re
+import socket
 import time
 from collections import defaultdict, deque
 from functools import wraps
@@ -79,15 +80,25 @@ def normalize_scan_url(url: str) -> str:
     host = parsed.hostname or ""
     if not host:
         raise ValidationError("URL host is invalid.")
+    if any(ch.isspace() for ch in host) or "/" in host or "@" in host:
+        raise ValidationError("URL host is invalid.")
     # Block obvious local targets for scan input hygiene (we never fetch, but keep policy).
     if host.lower() in {"localhost", "127.0.0.1", "::1"}:
         raise ValidationError("Localhost URLs are not accepted.")
+    ip = None
     try:
         ip = ipaddress.ip_address(host)
-        if ip.is_private or ip.is_loopback or ip.is_link_local:
-            raise ValidationError("Private or reserved IP addresses are not accepted.")
     except ValueError:
-        pass
+        # Catch alternate IP notations: decimal (2130706433), hex (0x7f000001),
+        # octal/dotted-short forms (0177.0.0.1, 127.1) via inet_aton semantics.
+        try:
+            ip = ipaddress.ip_address(socket.inet_aton(host))
+        except (OSError, ValueError):
+            ip = None
+    if ip is not None and (
+        ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast or ip.is_unspecified
+    ):
+        raise ValidationError("Private or reserved IP addresses are not accepted.")
     return url
 
 

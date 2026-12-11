@@ -80,9 +80,9 @@ Takeaway for viva: BERT outperforms the feature baseline by ~11 F1 points on uns
 
 ## 8. Limitations (be honest in viva)
 
-- BERT fine-tuning on CPU is slow; inference takes seconds per URL
-- OCR depends on external Tesseract binary (graceful degradation without it)
-- CLIP logo analysis optional; phishing logo dataset not fully collected
+- BERT fine-tuning/inference on CPU is slow (~30–60 s per URL scan)
+- OCR requires the external Tesseract binary (installed locally via winget; engine degrades gracefully if absent)
+- CLIP logo analysis optional; perceptual-hash fallback used otherwise
 - Threat-intel providers need API keys for live reputation; local heuristics used otherwise
 - Enhanced dataset is URL-only; multimedia training data is limited
 - Verdicts are decision support, not a replacement for enterprise secure web gateways

@@ -34,7 +34,7 @@ Files in `demo/`:
 
 - **QR — phishing**: upload `demo/qr_phish.png` with kind=QR → embedded URL is extracted and analyzed (expect Malicious).
 - **QR — safe**: `demo/qr_safe.png` → Safe.
-- **Image/screenshot**: `demo/screenshot.png` → OCR/keyword analysis (note: OCR requires Tesseract installed; without it the module reports unavailable — confidence reflects only executed modules).
+- **Image/screenshot**: `demo/screenshot.png` → OCR text extraction (Tesseract 5.4 installed) + keyword analysis; phishing keywords raise the score.
 - **Logo similarity**: upload `demo/screenshot.png` as logo with `demo/qr_safe.png` as reference → similarity score shown.
 - **Video**: `demo/sample.mp4` → frame sampling + aggregated verdict.
 
@@ -54,5 +54,4 @@ Log in as `admin` (auto-admin username) → `/admin` shows users, scan counts, c
 ## Fallbacks
 
 - No internet → threat-intel providers fall back to local reputation; scans still complete.
-- No Tesseract → OCR module reports unavailable; other signals still work.
-- CPU-only BERT inference is slow (~seconds per URL scan) — this is expected.
+- CPU-only BERT inference is slow (~30–60s per URL scan) — this is expected; announce it before scanning.

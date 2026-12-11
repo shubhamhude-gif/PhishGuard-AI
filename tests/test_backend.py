@@ -76,7 +76,20 @@ def test_scan_url_success_and_history(client):
 def test_scan_url_rejects_invalid(client):
     c, _ = client
     c.post("/api/v1/auth/register", json={"username": "dave", "email": "dave@example.com", "password": "password123"})
-    for bad in ["", "ftp://example.com", "http://localhost", "https://user:pass@example.com"]:
+    for bad in [
+        "",
+        "ftp://example.com",
+        "http://localhost",
+        "https://user:pass@example.com",
+        "http://2130706433/",
+        "http://0x7f000001/",
+        "http://0177.0.0.1/",
+        "http://127.1/",
+        "http://169.254.169.254/latest",
+        "http://192.168.1.1/router",
+        "http://exa mple.com",
+        "javascript:alert(1)",
+    ]:
         r = c.post("/api/v1/scan/url", json={"url": bad})
         assert r.status_code == 400, bad
 

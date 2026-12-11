@@ -8,8 +8,8 @@ app:
   # Secret key for session management (CHANGE THIS IN PRODUCTION!)
   secret_key: "dev-secret-key-change-in-production-use-random-string"
   
-  # Debug mode (set to false in production)
-  debug: true
+  # Debug mode (set to false in production; override locally with PHISHGUARD_DEBUG=true)
+  debug: false
   
   # Application host and port
   host: "127.0.0.1"

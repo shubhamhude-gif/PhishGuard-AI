@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import secrets
 from pathlib import Path
 
 import yaml
@@ -26,6 +27,10 @@ def load_config(path: Path = PROJECT_ROOT / "config.yaml") -> dict:
     config.setdefault("database", {})["path"] = os.getenv("PHISHGUARD_DATABASE", config["database"].get("path", "phishguard.db"))
     config["app"]["host"] = os.getenv("PHISHGUARD_HOST", config["app"].get("host", "127.0.0.1"))
     config["app"]["port"] = int(os.getenv("PHISHGUARD_PORT", config["app"].get("port", 5000)))
+    # Never run with the committed placeholder secret: fall back to an ephemeral key.
+    if not config["app"].get("secret_key") or "change-in-production" in str(config["app"]["secret_key"]):
+        config["app"]["secret_key"] = secrets.token_hex(32)
+        config["app"]["ephemeral_secret"] = True
     return config
 
 
@@ -48,6 +53,8 @@ def create_app(config: dict | None = None, testing: bool = False) -> Flask:
     app.config["PHISHGUARD_CONFIG"] = config
 
     configure_logging(config)
+    if config["app"].get("ephemeral_secret"):
+        app.logger.warning("PHISHGUARD_SECRET_KEY not set; using an ephemeral session secret (sessions reset on restart).")
     db = Database(app.config["DATABASE_PATH"])
     db.init()
     app.extensions["db"] = db
