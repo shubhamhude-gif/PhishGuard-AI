@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Admin · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Admin dashboard</h1><p class="muted">Users, scans, and system statistics.</p></div>
+<div id="admin-stats" class="cards"><div class="card skeleton">Loading…</div></div>
+<section class="panel"><h2>Users</h2><div class="table-wrap" id="admin-users"><p class="muted">Loading…</p></div></section>
+<section class="panel"><h2>Recent scans (all users)</h2><div class="table-wrap" id="admin-scans"><p class="muted">Loading…</p></div></section>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const [stats, users] = await Promise.all([api('/api/v1/admin/stats'), api('/api/v1/admin/users?limit=100')]);
+    const c = stats.classifications || {};
+    document.getElementById('admin-stats').innerHTML = [
+      ['Users', stats.users], ['Scans', stats.scans], ['Safe', c.safe||0], ['Suspicious', c.suspicious||0], ['Malicious', c.malicious||0]
+    ].map(([k,v])=>`<div class="card"><div class="card-k">${k}</div><div class="card-v">${v}</div></div>`).join('');
+    document.getElementById('admin-users').innerHTML = `<table><thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Created</th><th>Last login</th></tr></thead><tbody>${users.users.map(u=>`<tr><td>${u.user_id}</td><td>${esc(u.username)}</td><td>${esc(u.email)}</td><td>${u.role}</td><td>${esc(u.created_at||'')}</td><td>${esc(u.last_login||'-')}</td></tr>`).join('')}</tbody></table>`;
+    document.getElementById('admin-scans').innerHTML = `<table><thead><tr><th>ID</th><th>User</th><th>Type</th><th>Input</th><th>Threat</th><th>Score</th></tr></thead><tbody>${(stats.recent_scans||[]).map(s=>`<tr><td>${s.scan_id}</td><td>${s.user_id ?? '-'}</td><td>${s.scan_type}</td><td>${esc(s.input||s.filename||'')}</td><td><span class="badge ${s.threat_level||'unknown'}">${s.threat_level||'unknown'}</span></td><td>${s.threat_score ?? '-'}</td></tr>`).join('')}</tbody></table>`;
+  } catch (e) { toast(e.message, 'error'); }
+});
+</script>
+{% endblock %}

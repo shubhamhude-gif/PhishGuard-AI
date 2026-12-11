@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Result · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Scan result</h1><p class="muted">Scan #<span id="scan-id">{{ scan_id }}</span></p></div>
+  <div class="row">
+    <button class="btn" onclick="downloadReport('pdf')">PDF</button>
+    <button class="btn" onclick="downloadReport('csv')">CSV</button>
+    <a class="btn ghost" href="{{ url_for('pages.history') }}">History</a>
+  </div>
+</div>
+<div id="result" class="stack"><p class="muted">Loading…</p></div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', loadResult);
+async function loadResult() {
+  try {
+    const data = await api(`/api/v1/scans/{{ scan_id }}`);
+    renderResult(data);
+  } catch (e) { document.getElementById('result').innerHTML = `<div class="alert error">${esc(e.message)}</div>`; }
+}
+function renderResult(d) {
+  const r = d.result || {};
+  const level = r.threat_level || d.threat_level || 'unknown';
+  document.getElementById('result').innerHTML = `
+    <section class="verdict ${level}">
+      <div class="verdict-level">${level.toUpperCase()}</div>
+      <div class="verdict-meta">
+        <div><span>Risk score</span><b>${r.risk_score ?? d.threat_score ?? '-'}</b></div>
+        <div><span>Confidence</span><b>${r.confidence_score ?? d.confidence_score ?? '-'}</b></div>
+        <div><span>Status</span><b>${r.status || d.status || '-'}</b></div>
+        <div><span>Type</span><b>${d.scan_type}</b></div>
+      </div>
+    </section>
+    <section class="panel"><h2>Explanation</h2><p>${esc(r.explanation || 'No explanation available.')}</p>
+      <h3>Recommendations</h3><ul>${(r.recommendations||[]).map(x=>`<li>${esc(x)}</li>`).join('') || '<li>None</li>'}</ul>
+      <h3>Limitations</h3><ul>${(r.limitations||[]).map(x=>`<li>${esc(x)}</li>`).join('') || '<li>None</li>'}</ul>
+    </section>
+    <section class="panel"><h2>Detected indicators</h2><div class="table-wrap"><table><thead><tr><th>Factor</th><th>Source</th><th>Value</th><th>Contribution</th><th>Explanation</th></tr></thead><tbody>${(r.contributing_factors||[]).map(f=>`<tr><td>${esc(f.name)}</td><td>${esc(f.source)}</td><td>${esc(f.value)}</td><td>${f.contribution ?? '-'}</td><td>${esc(f.explanation)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No contributing factors</td></tr>'}</tbody></table></div></section>
+    <section class="panel"><h2>Module breakdown</h2><div class="table-wrap"><table><thead><tr><th>Module</th><th>Status</th><th>Risk</th><th>Confidence</th></tr></thead><tbody>${Object.entries(d.module_results||{}).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v.status)}</td><td>${v.risk_score ?? '-'}</td><td>${v.confidence ?? '-'}</td></tr>`).join('')}</tbody></table></div></section>
+    ${d.extracted && Object.keys(d.extracted).length ? `<section class="panel"><h2>Extracted evidence</h2><pre class="evidence">${esc(JSON.stringify(d.extracted, null, 2))}</pre></section>` : ''}
+  `;
+}
+async function downloadReport(fmt) {
+  try {
+    const res = await fetch(`/api/v1/scans/{{ scan_id }}/report?format=${fmt}`, { credentials: 'same-origin' });
+    if (!res.ok) throw new Error('Report failed');
+    const blob = await res.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `phishguard_scan_{{ scan_id }}.${fmt}`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  } catch (e) { toast(e.message, 'error'); }
+}
+</script>
+{% endblock %}

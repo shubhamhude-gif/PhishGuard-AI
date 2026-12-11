@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Security dashboard</h1>
+    <p class="muted">Live statistics from your scan history.</p>
+  </div>
+  <a class="btn primary" href="{{ url_for('pages.scan') }}">New scan</a>
+</div>
+<div id="stats" class="cards">
+  <div class="card skeleton">Loading…</div>
+</div>
+<section class="panel">
+  <div class="panel-head"><h2>Recent scans</h2><a href="{{ url_for('pages.history') }}">View all</a></div>
+  <div id="recent-table" class="table-wrap"><p class="muted">Loading…</p></div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => loadDashboard());
+setInterval(loadDashboard, 20000);
+async function loadDashboard() {
+  try {
+    const data = await api('/api/v1/stats');
+    renderStats(data);
+    renderRecent(data.recent || []);
+  } catch (e) { toast(e.message, 'error'); }
+}
+function renderStats(d) {
+  const c = d.classifications || {};
+  const t = d.scan_types || {};
+  const cards = [
+    ['Total scans', d.user_scans ?? d.total_scans ?? 0],
+    ['Safe', c.safe || 0],
+    ['Suspicious', c.suspicious || 0],
+    ['Malicious', c.malicious || 0],
+    ['URL scans', t.url || 0],
+    ['Media scans', (t.image||0)+(t.qr||0)+(t.logo||0)+(t.video||0)],
+  ];
+  document.getElementById('stats').innerHTML = cards.map(([k,v]) => `<div class="card"><div class="card-k">${k}</div><div class="card-v">${v}</div></div>`).join('');
+}
+function renderRecent(rows) {
+  const el = document.getElementById('recent-table');
+  if (!rows.length) { el.innerHTML = '<p class="muted">No scans yet. Run your first scan.</p>'; return; }
+  el.innerHTML = `<table><thead><tr><th>ID</th><th>Type</th><th>Input</th><th>Threat</th><th>Score</th><th>Confidence</th><th>Status</th></tr></thead><tbody>${rows.map(r => `<tr onclick="location.href='/result/${r.scan_id}'" class="clickable"><td>${r.scan_id}</td><td>${r.scan_type}</td><td>${esc(r.input||r.filename||'')}</td><td><span class="badge ${r.threat_level||'unknown'}">${r.threat_level||'unknown'}</span></td><td>${r.threat_score ?? '-'}</td><td>${r.confidence_score ?? '-'}</td><td>${r.status||'-'}</td></tr>`).join('')}</tbody></table>`;
+}
+</script>
+{% endblock %}

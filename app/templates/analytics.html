@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Analytics · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Security analytics</h1><p class="muted">Detection distribution from real scan records.</p></div>
+<div id="analytics" class="stack"><p class="muted">Loading…</p></div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const data = await api('/api/v1/stats');
+    const c = data.classifications || {};
+    const t = data.scan_types || {};
+    const total = Object.values(c).reduce((a,b)=>a+b,0) || 1;
+    const bar = (label, value, color) => `<div class="bar-row"><span>${label}</span><div class="bar"><div style="width:${(value/total*100).toFixed(1)}%;background:${color}"></div></div><b>${value}</b></div>`;
+    document.getElementById('analytics').innerHTML = `
+      <section class="panel"><h2>Verdict distribution</h2>
+        ${bar('Safe', c.safe||0, '#22c55e')}
+        ${bar('Suspicious', c.suspicious||0, '#eab308')}
+        ${bar('Malicious', c.malicious||0, '#ef4444')}
+        ${bar('Unknown', c.unknown||0, '#64748b')}
+      </section>
+      <section class="panel"><h2>Scan types</h2>
+        ${Object.entries(t).map(([k,v])=>`<div class="bar-row"><span>${k}</span><div class="bar"><div style="width:${Math.min(100,(v/(data.user_scans||1))*100).toFixed(1)}%;background:#38bdf8"></div></div><b>${v}</b></div>`).join('') || '<p class="muted">No data</p>'}
+      </section>
+    `;
+  } catch (e) { toast(e.message, 'error'); }
+});
+</script>
+{% endblock %}

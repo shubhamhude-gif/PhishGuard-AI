@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}History · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Scan history</h1><p class="muted">Your recent detections.</p></div>
+<section class="panel"><div class="table-wrap" id="history-table"><p class="muted">Loading…</p></div></section>
+{% endblock %}
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const data = await api('/api/v1/scans?limit=100');
+    const el = document.getElementById('history-table');
+    if (!data.scans.length) { el.innerHTML = '<p class="muted">No scans yet.</p>'; return; }
+    el.innerHTML = `<table><thead><tr><th>ID</th><th>Time</th><th>Type</th><th>Input</th><th>Threat</th><th>Risk</th><th>Confidence</th><th>Status</th></tr></thead><tbody>${data.scans.map(s=>`<tr onclick="location.href='/result/${s.scan_id}'" class="clickable"><td>${s.scan_id}</td><td>${esc(s.timestamp||'')}</td><td>${s.scan_type}</td><td>${esc(s.input||s.filename||'')}</td><td><span class="badge ${s.threat_level||'unknown'}">${s.threat_level||'unknown'}</span></td><td>${s.threat_score ?? '-'}</td><td>${s.confidence_score ?? '-'}</td><td>${s.status||'-'}</td></tr>`).join('')}</tbody></table>`;
+  } catch (e) { toast(e.message, 'error'); }
+});
+</script>
+{% endblock %}
