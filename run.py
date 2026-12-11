@@ -19,6 +19,14 @@ from pathlib import Path
 project_root = Path(__file__).parent
 sys.path.insert(0, str(project_root))
 
+# Ensure Unicode output works on Windows consoles (cp1252)
+for stream in (sys.stdout, sys.stderr):
+    try:
+        if stream.encoding and stream.encoding.lower() not in ("utf-8", "utf8"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 # Import Flask app (will be created in Phase 3)
 try:
     from app import create_app
