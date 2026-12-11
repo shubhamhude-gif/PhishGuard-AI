@@ -59,10 +59,13 @@ docs/             scoring, documentation, phase reports
 
 ## Documentation
 
+- `docs/DEMO_GUIDE.md` — step-by-step evaluator demo flow
+- `docs/VIVA_GUIDE.md` — viva preparation (architecture, models, dataset, evaluation, security, limitations)
+- `docs/PROJECT_DOCUMENTATION.md` — architecture, schema, models, datasets, tests
 - `docs/SCORING.md` — threat scoring methodology
-- `docs/PROJECT_DOCUMENTATION.md` — architecture, schema, models, datasets, tests, demo/viva guide
 - `PROJECT_SPECIFICATION_V2.md` — full specification
 - `PHASE_*_COMPLETE.md` — phase reports
+- `demo/` — safe sample URLs and media files for the demonstration
 
 ## Testing
 

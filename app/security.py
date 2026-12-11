@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ipaddress
+import os
 import re
 import time
 from collections import defaultdict, deque
@@ -92,7 +93,7 @@ def normalize_scan_url(url: str) -> str:
 
 def allowed_extensions(config: Dict[str, Any], kind: str) -> set[str]:
     security = config.get("security", {})
-    if kind == "image":
+    if kind in {"image", "qr", "logo"}:
         return {ext.lower() for ext in security.get("allowed_image_extensions", [])}
     if kind == "video":
         return {ext.lower() for ext in security.get("allowed_video_extensions", [])}
@@ -112,7 +113,7 @@ def validate_upload_filename(filename: str, kind: str, config: Dict[str, Any]) -
 
 def validate_upload_size(size: int, kind: str, config: Dict[str, Any]) -> None:
     security = config.get("security", {})
-    limit = int(security.get("max_image_size" if kind == "image" else "max_video_size", 10_000_000))
+    limit = int(security.get("max_image_size" if kind in {"image", "qr", "logo"} else "max_video_size", 10_000_000))
     if size <= 0:
         raise ValidationError("Uploaded file is empty.")
     if size > limit:
@@ -133,13 +134,25 @@ def verify_image_bytes(data: bytes) -> bool:
 def verify_video_bytes(data: bytes, suffix: str) -> bool:
     try:
         import cv2
-        import numpy as np
+        import tempfile
 
-        arr = np.frombuffer(data, dtype=np.uint8)
-        cap = cv2.VideoCapture(arr)
-        ok = cap.isOpened()
-        cap.release()
-        return bool(ok)
+        with tempfile.NamedTemporaryFile(suffix=suffix or ".mp4", delete=False) as tmp:
+            tmp.write(data)
+            tmp_path = tmp.name
+        try:
+            cap = cv2.VideoCapture(tmp_path)
+            opened = cap.isOpened()
+            if opened:
+                # Require at least one decodable frame, not just a valid header.
+                ret, _ = cap.read()
+                opened = bool(ret)
+            cap.release()
+            return opened
+        finally:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
     except Exception:
         return False
 

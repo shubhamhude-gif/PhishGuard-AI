@@ -100,3 +100,30 @@ def test_admin_forbidden_for_regular_user(client):
     c.post("/api/v1/auth/register", json={"username": "frank", "email": "frank@example.com", "password": "password123"})
     r = c.get("/api/v1/admin/users")
     assert r.status_code == 403
+
+
+def test_qr_and_logo_uploads_accept_image_extensions(client):
+    """Regression: qr/logo scan kinds must use image extension rules."""
+    from app.security import allowed_extensions, validate_upload_filename
+
+    c, app = client
+    config = app.extensions["scan_service"].pipeline.config
+    for kind in ("qr", "logo"):
+        assert ".png" in allowed_extensions(config, kind)
+        assert validate_upload_filename("code.png", kind, config) == "code.png"
+
+
+def test_video_bytes_verification(tmp_path):
+    """Regression: verify_video_bytes must validate real video content via temp file."""
+    import cv2
+    import numpy as np
+    from app.security import verify_video_bytes
+
+    path = tmp_path / "clip.mp4"
+    vw = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"mp4v"), 10, (160, 120))
+    for _ in range(5):
+        vw.write(np.zeros((120, 160, 3), dtype=np.uint8))
+    vw.release()
+
+    assert verify_video_bytes(path.read_bytes(), ".mp4") is True
+    assert verify_video_bytes(b"not a video", ".mp4") is False

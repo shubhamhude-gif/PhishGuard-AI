@@ -15,6 +15,7 @@ import os
 import sys
 import time
 import json
+import argparse
 import numpy as np
 import pandas as pd
 from pathlib import Path
@@ -389,40 +390,55 @@ class BERTTrainer:
 
 def main():
     """Main training function."""
+    parser = argparse.ArgumentParser(description="Fine-tune BERT for phishing URL classification")
+    parser.add_argument("--data-dir", default="data/datasets/urls/processed",
+                        help="Directory containing train.csv/val.csv/test.csv")
+    parser.add_argument("--output-dir", default="models/bert",
+                        help="Directory to save the fine-tuned model")
+    parser.add_argument("--model-name", default="bert-base-uncased",
+                        help="HuggingFace model name or local path")
+    parser.add_argument("--max-length", type=int, default=128)
+    parser.add_argument("--batch-size", type=int, default=8)
+    parser.add_argument("--learning-rate", type=float, default=2e-5)
+    parser.add_argument("--epochs", type=int, default=10)
+    parser.add_argument("--results-dir", default="results/bert",
+                        help="Directory for evaluation artifacts")
+    args = parser.parse_args()
+
     print("\n" + "="*70)
     print("PHISHGUARD AI - BERT MODEL TRAINING")
     print("="*70)
-    
+
     # Paths
-    train_path = 'data/datasets/urls/processed/train.csv'
-    val_path = 'data/datasets/urls/processed/val.csv'
-    test_path = 'data/datasets/urls/processed/test.csv'
-    
+    data_dir = Path(args.data_dir)
+    train_path = data_dir / "train.csv"
+    val_path = data_dir / "val.csv"
+    test_path = data_dir / "test.csv"
+
     # Check files exist
     for path in [train_path, val_path, test_path]:
-        if not Path(path).exists():
+        if not path.exists():
             print(f"\nError: Dataset not found: {path}")
-            print("Please run: python training/prepare_url_dataset.py")
+            print("Run training/enhance_url_dataset.py or training/prepare_url_dataset.py first.")
             sys.exit(1)
-    
-    # Configuration for small dataset
+
     print("\nConfiguration:")
-    print("  Model: bert-base-uncased")
-    print("  Max Length: 128 tokens")
-    print("  Batch Size: 8 (small for limited data)")
-    print("  Learning Rate: 2e-5")
-    print("  Epochs: 10 (more epochs for small data)")
-    print("  Device: CPU/CUDA")
-    print("\nNote: Small dataset (580 URLs) - overfitting expected")
-    
+    print(f"  Model: {args.model_name}")
+    print(f"  Data: {data_dir}")
+    print(f"  Max Length: {args.max_length} tokens")
+    print(f"  Batch Size: {args.batch_size}")
+    print(f"  Learning Rate: {args.learning_rate}")
+    print(f"  Epochs: {args.epochs}")
+    print(f"  Output: {args.output_dir}")
+
     # Initialize trainer
     trainer = BERTTrainer(
-        model_name='bert-base-uncased',
-        max_length=128,
-        batch_size=8,  # Small batch for small dataset
-        learning_rate=2e-5,
-        num_epochs=10,  # More epochs for small dataset
-        output_dir='models/bert'
+        model_name=args.model_name,
+        max_length=args.max_length,
+        batch_size=args.batch_size,
+        learning_rate=args.learning_rate,
+        num_epochs=args.epochs,
+        output_dir=args.output_dir
     )
     
     # Load data
@@ -440,6 +456,34 @@ def main():
     
     # Save history
     trainer.save_training_history()
+    
+    # Persist test metrics artifact
+    results_dir = Path(args.results_dir)
+    results_dir.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    labels_arr = np.asarray(test_metrics["labels"])
+    preds_arr = np.asarray(test_metrics["predictions"])
+    cm = confusion_matrix(labels_arr, preds_arr).tolist()
+    metrics_payload = {
+        "timestamp": stamp,
+        "model": args.model_name,
+        "data_dir": str(data_dir),
+        "max_length": args.max_length,
+        "batch_size": args.batch_size,
+        "epochs": args.epochs,
+        "test_samples": int(len(labels_arr)),
+        "accuracy": float(test_metrics["accuracy"]),
+        "precision": float(test_metrics["precision"]),
+        "recall": float(test_metrics["recall"]),
+        "f1": float(test_metrics["f1"]),
+        "confusion_matrix": cm,
+        "training_time_seconds": float(training_time),
+        "best_val_f1": float(max(trainer.history["val_f1"])),
+    }
+    metrics_path = results_dir / f"test_results_{stamp}.json"
+    with open(metrics_path, "w", encoding="utf-8") as f:
+        json.dump(metrics_payload, f, indent=2)
+    print(f"\nTest metrics saved to: {metrics_path}")
     
     # Summary
     print("\n" + "="*70)

@@ -1,0 +1,17 @@
+# PhishGuard AI — Safe Demo URLs
+# Use these in the URL scanner during the demonstration.
+# All entries are safe test inputs; the app never visits them.
+
+# Expected: Safe
+https://www.google.com
+https://www.wikipedia.org
+
+# Expected: Suspicious / Malicious (heuristics + model signals)
+http://secure-login.verify-account.xyz/signin?user=admin
+http://paypal-secure-login.ru/update
+http://192.168.1.1/router-login
+
+# Expected: Rejected by validation (SSRF / scheme rules)
+# http://localhost:5000/admin
+# http://169.254.169.254/latest/meta-data
+# ftp://example.com/file
