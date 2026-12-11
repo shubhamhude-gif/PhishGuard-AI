@@ -92,7 +92,7 @@ def test_requirements_file_exists():
 # Placeholder Module Tests (to be implemented in later phases)
 # ============================================================================
 
-@pytest.mark.skip(reason="BERT detector not yet implemented (Phase 4)")
+@pytest.mark.skip(reason="BERT detector wrapper not yet implemented (backend integration phase)")
 def test_bert_detector():
     """Test BERT URL detection engine."""
     # from app.engines.bert_detector import BERTDetector
@@ -102,7 +102,7 @@ def test_bert_detector():
     pass
 
 
-@pytest.mark.skip(reason="CLIP analyzer not yet implemented (Phase 5)")
+@pytest.mark.skip(reason="CLIP/logo analyzer is conditional and not yet implemented")
 def test_clip_analyzer():
     """Test CLIP image analysis engine."""
     # from app.engines.clip_analyzer import CLIPAnalyzer
@@ -112,7 +112,7 @@ def test_clip_analyzer():
     pass
 
 
-@pytest.mark.skip(reason="Threat scorer not yet implemented (Phase 8)")
+@pytest.mark.skip(reason="Placeholder superseded by tests/test_threat_scorer.py")
 def test_threat_scorer():
     """Test unified threat scoring engine."""
     # from app.engines.threat_scorer import ThreatScorer
@@ -122,7 +122,7 @@ def test_threat_scorer():
     pass
 
 
-@pytest.mark.skip(reason="API not yet implemented (Phase 10)")
+@pytest.mark.skip(reason="API not yet implemented (backend/frontend phases)")
 def test_api_url_scan():
     """Test URL scan API endpoint."""
     # from app import create_app
