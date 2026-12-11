@@ -845,3 +845,30 @@ The following datasets are **>50 MB** and will require your approval before down
 **Last Updated:** December 11, 2024  
 **Status:** Dataset research complete, awaiting download approval  
 **Next Phase:** Phase 3 - BERT Model Training (after dataset preparation)
+
+---
+
+## 11. ENHANCED URL DATASET (IMPLEMENTED)
+
+**Status:** Implemented via `training/enhance_url_dataset.py`  
+**Output:** `data/datasets/urls/processed_enhanced/`
+
+### Actual Statistics (verified run)
+
+| Split | URLs | Phishing | Benign |
+|-------|------|----------|--------|
+| Train | 7,066 | 3,448 | 3,618 |
+| Validation | 1,527 | 717 | 810 |
+| Test | 1,495 | 685 | 810 |
+| **Total** | **10,088** | **4,850** | **5,238** |
+
+- **Deduplication:** normalized URL + registered-domain grouping; conflicting domains removed
+- **Leakage control:** domain-level split grouping (same domain never crosses splits)
+- **Sources merged:** existing processed/raw PhishGuard data, Tranco top-sites sample, OpenPhish feed, and Phishing Army public blocklist (sampled)
+- **Reproducible:** `python training/enhance_url_dataset.py` rebuilds the dataset and prints `dataset_report.json`
+
+### Notes
+
+- The enhanced dataset is gitignored (`data/datasets/**/*.csv|json`) per repository policy; regenerate locally with the script.
+- Baseline model trained on this dataset: see `models/baseline/baseline_metrics.json`.
+- Logo/multimedia datasets remain as documented above; no large downloads were performed without approval.
