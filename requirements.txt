@@ -1,0 +1,128 @@
+# PhishGuard AI - Production Dependencies
+# Python 3.9+
+
+# ============================================================================
+# WEB FRAMEWORK
+# ============================================================================
+Flask==3.0.0
+Flask-CORS==4.0.0
+Werkzeug==3.0.1
+
+# ============================================================================
+# SECURITY
+# ============================================================================
+flask-talisman==1.1.0
+flask-limiter==3.5.0
+
+# ============================================================================
+# AI/ML - DEEP LEARNING
+# ============================================================================
+torch==2.1.2
+torchvision==0.16.2
+
+# ============================================================================
+# AI/ML - NLP (BERT)
+# ============================================================================
+transformers==4.36.2
+tokenizers==0.15.0
+huggingface-hub==0.20.2
+
+# ============================================================================
+# AI/ML - COMPUTER VISION (CLIP)
+# ============================================================================
+# CLIP model (OpenAI implementation)
+git+https://github.com/openai/CLIP.git
+# Alternative: Use Hugging Face CLIP
+# clip-by-openai==1.0
+
+# ============================================================================
+# COMPUTER VISION - IMAGE PROCESSING
+# ============================================================================
+opencv-python==4.9.0.80
+opencv-contrib-python==4.9.0.80
+Pillow==10.1.0
+
+# ============================================================================
+# OCR (OPTICAL CHARACTER RECOGNITION)
+# ============================================================================
+pytesseract==0.3.10
+# Note: Requires Tesseract-OCR binary installation (see docs/INSTALLATION.md)
+
+# ============================================================================
+# SCIENTIFIC COMPUTING
+# ============================================================================
+numpy==1.26.3
+pandas==2.1.4
+scikit-learn==1.3.2
+scipy==1.11.4
+
+# ============================================================================
+# DATABASE
+# ============================================================================
+# SQLite3 is built into Python
+SQLAlchemy==2.0.25  # Optional ORM (if using ORM approach)
+
+# ============================================================================
+# UTILITIES
+# ============================================================================
+# URL parsing and validation
+validators==0.22.0
+urllib3==2.1.0
+requests==2.31.0
+
+# File handling
+python-magic==0.4.27
+# For Windows users: Use python-magic-bin instead
+# python-magic-bin==0.4.14
+
+# Configuration management
+python-dotenv==1.0.0
+pyyaml==6.0.1
+
+# Logging
+coloredlogs==15.0.1
+
+# Progress bars
+tqdm==4.66.1
+
+# Date/time utilities
+python-dateutil==2.8.2
+
+# ============================================================================
+# REPORT GENERATION
+# ============================================================================
+# PDF generation
+reportlab==4.0.9
+# Optional: For more advanced PDF features
+# weasyprint==60.1
+
+# JSON handling (built-in, but alternative parsers available)
+# ujson==5.9.0
+
+# ============================================================================
+# API DOCUMENTATION (OPTIONAL)
+# ============================================================================
+# flask-swagger-ui==4.11.1
+# flasgger==0.9.7.1
+
+# ============================================================================
+# MONITORING AND PERFORMANCE (OPTIONAL)
+# ============================================================================
+# psutil==5.9.7
+
+# ============================================================================
+# VERSION NOTES
+# ============================================================================
+# Compatible with Python 3.9, 3.10, 3.11, 3.12, 3.14
+# Tested on Windows 10/11, Ubuntu 20.04+, macOS 12+
+# 
+# IMPORTANT:
+# - Tesseract OCR must be installed separately (not a pip package)
+# - On Windows, install python-magic-bin instead of python-magic
+# - PyTorch: CPU version included. For GPU support, see PyTorch website
+# - CLIP: Uses git repository. Alternative Hugging Face version available
+#
+# Installation:
+#   pip install -r requirements.txt
+#
+# For development dependencies, see requirements-dev.txt

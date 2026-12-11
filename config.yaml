@@ -1,0 +1,291 @@
+# PhishGuard AI - Configuration File
+# Copy this file and customize for your environment
+
+# ============================================================================
+# APPLICATION SETTINGS
+# ============================================================================
+app:
+  # Secret key for session management (CHANGE THIS IN PRODUCTION!)
+  secret_key: "dev-secret-key-change-in-production-use-random-string"
+  
+  # Debug mode (set to false in production)
+  debug: true
+  
+  # Application host and port
+  host: "127.0.0.1"
+  port: 5000
+  
+  # Application name
+  name: "PhishGuard AI"
+  version: "1.0.0"
+
+# ============================================================================
+# DATABASE SETTINGS
+# ============================================================================
+database:
+  # SQLite database file path
+  path: "phishguard.db"
+  
+  # Connection pool settings
+  pool_size: 5
+  pool_timeout: 30
+  
+  # Echo SQL queries (for debugging)
+  echo: false
+
+# ============================================================================
+# AI MODEL SETTINGS
+# ============================================================================
+models:
+  # BERT URL Detection Model
+  bert:
+    model_path: "models/bert/"
+    model_name: "bert-base-uncased"
+    max_length: 128
+    device: "cpu"  # Options: "cpu", "cuda", "mps" (for Mac M1/M2)
+    batch_size: 1
+    threshold_suspicious: 0.5
+    threshold_malicious: 0.75
+  
+  # CLIP Image Analysis Model
+  clip:
+    model_name: "ViT-B/32"  # Options: "ViT-B/32", "ViT-B/16", "ViT-L/14"
+    device: "cpu"
+    suspicion_threshold: 0.65
+    text_prompts:
+      - "a legitimate company logo"
+      - "a fake logo"
+      - "a phishing website screenshot"
+      - "a suspicious login page"
+      - "a secure banking website"
+      - "a fraudulent email"
+  
+  # OCR Settings
+  ocr:
+    tesseract_path: "C:\\Program Files\\Tesseract-OCR\\tesseract.exe"  # Windows
+    # tesseract_path: "/usr/bin/tesseract"  # Linux
+    # tesseract_path: "/opt/homebrew/bin/tesseract"  # macOS (Homebrew)
+    language: "eng"
+    config: "--psm 6"  # Page segmentation mode
+    phishing_keywords:
+      - "verify"
+      - "account"
+      - "suspended"
+      - "urgent"
+      - "login"
+      - "password"
+      - "confirm"
+      - "security"
+      - "update"
+      - "expire"
+      - "click here"
+      - "banking"
+      - "payment"
+      - "credential"
+  
+  # QR Code Detection
+  qr:
+    detector: "opencv"
+    enable_multi_qr: true
+  
+  # Video Analysis
+  video:
+    frame_extraction_rate: 1.0  # Frames per second
+    max_frames: 300  # Limit for very long videos
+    supported_formats:
+      - ".mp4"
+      - ".avi"
+      - ".mov"
+      - ".mkv"
+
+# ============================================================================
+# SECURITY SETTINGS
+# ============================================================================
+security:
+  # File upload limits (in bytes)
+  max_image_size: 10485760  # 10 MB
+  max_video_size: 104857600  # 100 MB
+  
+  # Allowed file extensions
+  allowed_image_extensions:
+    - ".png"
+    - ".jpg"
+    - ".jpeg"
+    - ".gif"
+    - ".webp"
+  
+  allowed_video_extensions:
+    - ".mp4"
+    - ".avi"
+    - ".mov"
+    - ".mkv"
+  
+  # Rate limiting
+  rate_limit: "10 per minute"
+  rate_limit_storage: "memory"  # Options: "memory", "redis"
+  
+  # CORS settings
+  cors_enabled: false
+  cors_origins: ["http://localhost:3000"]
+  
+  # Security headers
+  enable_csp: true
+  enable_hsts: false  # Enable in production with HTTPS
+  force_https: false  # Set to true in production
+
+# ============================================================================
+# THREAT SCORING ENGINE
+# ============================================================================
+threat_scoring:
+  # Weights for different detection signals (must sum to 1.0)
+  weights:
+    bert_prediction: 0.40
+    clip_suspicion: 0.25
+    url_features: 0.20
+    ocr_keywords: 0.10
+    qr_url: 0.05
+  
+  # Classification thresholds (0-100 scale)
+  thresholds:
+    safe: 30        # 0-30: Safe
+    suspicious: 70  # 31-70: Suspicious, 71-100: Malicious
+  
+  # Minimum confidence for high-confidence classification
+  min_confidence: 0.60
+
+# ============================================================================
+# URL FEATURE EXTRACTION
+# ============================================================================
+url_features:
+  suspicious_length: 75  # URLs longer than this are flagged
+  max_subdomains: 3      # More than this many subdomains is suspicious
+  
+  # Phishing-related keywords in URLs
+  phishing_keywords:
+    - "login"
+    - "verify"
+    - "secure"
+    - "account"
+    - "update"
+    - "confirm"
+    - "banking"
+    - "signin"
+    - "credential"
+    - "wallet"
+  
+  # Known URL shortener domains
+  url_shorteners:
+    - "bit.ly"
+    - "tinyurl.com"
+    - "goo.gl"
+    - "ow.ly"
+    - "t.co"
+    - "is.gd"
+
+# ============================================================================
+# FILE HANDLING
+# ============================================================================
+file_handling:
+  # Upload directory (temporary storage)
+  upload_folder: "data/uploads/"
+  
+  # Report directory
+  report_folder: "data/reports/"
+  
+  # Auto-cleanup settings
+  cleanup_uploads: true
+  cleanup_interval: 3600  # Cleanup every 1 hour (in seconds)
+  upload_retention: 86400  # Keep uploads for 24 hours (in seconds)
+
+# ============================================================================
+# LOGGING SETTINGS
+# ============================================================================
+logging:
+  # Logging level: DEBUG, INFO, WARNING, ERROR, CRITICAL
+  level: "INFO"
+  
+  # Log file path
+  file: "logs/phishguard.log"
+  
+  # Maximum log file size (in bytes)
+  max_bytes: 10485760  # 10 MB
+  
+  # Number of backup log files
+  backup_count: 5
+  
+  # Log format
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  
+  # Date format
+  date_format: "%Y-%m-%d %H:%M:%S"
+  
+  # Console logging
+  console_enabled: true
+  console_level: "INFO"
+
+# ============================================================================
+# API SETTINGS
+# ============================================================================
+api:
+  # API prefix
+  prefix: "/api"
+  
+  # API version
+  version: "v1"
+  
+  # Enable API documentation
+  enable_swagger: false
+  
+  # Pagination defaults
+  default_page_size: 20
+  max_page_size: 100
+
+# ============================================================================
+# DASHBOARD SETTINGS
+# ============================================================================
+dashboard:
+  # Number of recent scans to display
+  recent_scans_limit: 10
+  
+  # Statistics time ranges (in days)
+  stats_ranges:
+    - 1    # Last 24 hours
+    - 7    # Last 7 days
+    - 30   # Last 30 days
+
+# ============================================================================
+# PERFORMANCE SETTINGS
+# ============================================================================
+performance:
+  # Enable caching
+  enable_cache: true
+  cache_timeout: 300  # 5 minutes (in seconds)
+  
+  # Request timeout (in seconds)
+  request_timeout: 120
+  
+  # Worker threads for concurrent processing
+  worker_threads: 4
+
+# ============================================================================
+# DEVELOPMENT SETTINGS (Remove in production)
+# ============================================================================
+development:
+  # Enable detailed error pages
+  debug_toolbar: true
+  
+  # Reload on code changes
+  auto_reload: true
+  
+  # Seed database with test data
+  seed_database: false
+
+# ============================================================================
+# NOTES
+# ============================================================================
+# - Change secret_key to a strong random string in production
+# - Set debug to false in production
+# - Update tesseract_path for your operating system
+# - Adjust model device to "cuda" if GPU available
+# - Enable HSTS and force_https in production with SSL
+# - Configure rate_limit_storage to "redis" for multi-process deployments
