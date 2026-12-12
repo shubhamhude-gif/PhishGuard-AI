@@ -5,7 +5,7 @@ from __future__ import annotations
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Iterator, Optional
+from typing import Iterator
 
 SCHEMA_PATH = Path(__file__).resolve().parent / "db" / "schema.sql"
 

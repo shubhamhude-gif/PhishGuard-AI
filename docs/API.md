@@ -1,27 +1,56 @@
-# PhishGuard AI - API Documentation
+# PhishGuard AI — API Reference
 
-**Status:** To be completed in Phase 10 (Flask Backend API Development)
+Base URL: `/api/v1` · Auth: session cookie (login via `/auth/login`) · All scan endpoints require authentication.
 
-This document will contain:
-- Complete REST API endpoint reference
-- Request/response schemas
-- Authentication details
-- Error codes and handling
-- Example API calls (curl, Python, JavaScript)
-- Rate limiting information
+## Auth
 
----
+| Method | Endpoint | Body | Notes |
+|---|---|---|---|
+| POST | `/auth/register` | `{username, email, password}` | Creates user, starts session. Username `admin`/`administrator` gets admin role |
+| POST | `/auth/login` | `{username|email, password}` | Starts session |
+| POST | `/auth/logout` | — | Ends session |
+| GET | `/auth/me` | — | Current user or 401 |
 
-**Planned Endpoints:**
+Rate limit: 10 req/min per IP on register/login.
 
-- `POST /api/scan/url` - Scan a URL for phishing
-- `POST /api/scan/image` - Analyze an image
-- `POST /api/scan/qr` - Scan QR code image
-- `POST /api/scan/video` - Analyze video
-- `GET /api/history` - Get scan history
-- `GET /api/reports/{id}` - Download scan report
-- `GET /api/statistics` - Get system statistics
+## Scanning
 
----
+| Method | Endpoint | Input | Notes |
+|---|---|---|---|
+| POST | `/scan/url` | `{url}` | JSON; validates scheme/host, never fetches |
+| POST | `/scan/image` | multipart `file` + `kind` (`image`/`qr`/`logo`) | `reference` file optional for `logo` |
+| POST | `/scan/video` | multipart `file` | mp4/avi/mov/mkv |
 
-See [PROJECT_SPECIFICATION.md](../PROJECT_SPECIFICATION.md) Section 8 for detailed API design.
+Scan responses include `scan_id`, `threat_level` (safe/suspicious/malicious), `risk_score`, `confidence_score`, `status`, `module_results`, `extracted`, `explanation`, `recommendations`.
+
+Rate limits: URL 20/min, image 10/min, video 5/2min.
+
+## History & reports
+
+| Method | Endpoint | Notes |
+|---|---|---|
+| GET | `/scans?limit=&offset=` | Own scans (admin sees all via admin endpoints) |
+| GET | `/scans/<id>` | Scan detail; 403 for other users' scans |
+| GET | `/scans/<id>/indicators` | Contributing factors |
+| GET | `/scans/<id>/report?format=pdf|csv|json` | Downloadable report |
+
+## Stats & admin
+
+| Method | Endpoint | Notes |
+|---|---|---|
+| GET | `/stats` | Dashboard stats from real DB records |
+| GET | `/admin/users?limit=` | Admin only |
+| GET | `/admin/stats` | Admin only: users, scans, classifications, recent scans |
+
+## Errors
+
+JSON `{"error": "..."}` with 400 (validation), 401 (auth), 403 (forbidden), 404, 429 (rate limit), 500.
+
+## Example
+
+```bash
+curl -c cookies.txt -X POST http://127.0.0.1:5000/api/v1/auth/login \
+  -H "Content-Type: application/json" -d '{"username":"demo","password":"pass1234"}'
+curl -b cookies.txt -X POST http://127.0.0.1:5000/api/v1/scan/url \
+  -H "Content-Type: application/json" -d '{"url":"https://example.com"}'
+```
