@@ -45,7 +45,7 @@ def create_app(config: dict | None = None, testing: bool = False) -> Flask:
         APP_NAME=config["app"].get("name", "PhishGuard AI"),
         VERSION=config["app"].get("version", "1.0.0"),
         DATABASE_PATH=str(PROJECT_ROOT / config.get("database", {}).get("path", "phishguard.db")),
-        MAX_CONTENT_LENGTH=int(config.get("security", {}).get("max_video_size", 104857600)),
+        MAX_CONTENT_LENGTH=int(config.get("security", {}).get("max_request_size", 1024 * 1024)),
         PERMANENT_SESSION_LIFETIME=60 * 60 * 8,
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
@@ -61,7 +61,7 @@ def create_app(config: dict | None = None, testing: bool = False) -> Flask:
     app.extensions["scan_service"] = ScanService(db, pipeline=ScanPipeline(config, project_root=PROJECT_ROOT), project_root=PROJECT_ROOT)
 
     # Ensure runtime directories exist.
-    for rel in ("data/uploads", "data/reports", "logs"):
+    for rel in ("data/reports", "logs"):
         (PROJECT_ROOT / rel).mkdir(parents=True, exist_ok=True)
 
     from app.routes import api as api_bp

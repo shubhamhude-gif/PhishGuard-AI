@@ -10,13 +10,6 @@ from app.db import Database
 from app.engines.contracts import ModuleResult, ThreatAnalysisResult
 from app.engines.pipeline import ScanPipeline
 from app.repositories import add_indicators, create_scan
-from app.security import (
-    ValidationError,
-    validate_upload_filename,
-    validate_upload_size,
-    verify_image_bytes,
-    verify_video_bytes,
-)
 
 
 def _module_to_dict(result: ModuleResult) -> Dict[str, Any]:
@@ -32,8 +25,6 @@ class ScanService:
         self.db = db
         self.project_root = Path(project_root or Path.cwd())
         self.pipeline = pipeline or ScanPipeline(project_root=self.project_root)
-        self.upload_dir = self.project_root / "data" / "uploads"
-        self.upload_dir.mkdir(parents=True, exist_ok=True)
 
     def _persist(self, scan_type: str, input_data: str, filename: Optional[str], user_id: Optional[int], user_ip: Optional[str], output: Dict[str, Any]) -> Dict[str, Any]:
         result: ThreatAnalysisResult = output["result"]
@@ -94,32 +85,3 @@ class ScanService:
     def scan_url(self, url: str, user_id: Optional[int] = None, user_ip: Optional[str] = None) -> Dict[str, Any]:
         output = self.pipeline.analyze_url(url)
         return self._persist("url", url, None, user_id, user_ip, output)
-
-    def scan_image(self, file_storage, kind: str = "image", user_id: Optional[int] = None, user_ip: Optional[str] = None, reference_storage=None) -> Dict[str, Any]:
-        filename = validate_upload_filename(file_storage.filename, kind, self.pipeline.config)
-        data = file_storage.read()
-        validate_upload_size(len(data), kind, self.pipeline.config)
-        if kind in {"image", "qr", "logo"} and not verify_image_bytes(data):
-            raise ValidationError("Uploaded file is not a valid image.")
-        if kind == "image":
-            output = self.pipeline.analyze_image(data, filename)
-            scan_type = "image"
-        elif kind == "qr":
-            output = self.pipeline.analyze_qr_image(data, filename)
-            scan_type = "qr"
-        elif kind == "logo":
-            ref_data = reference_storage.read() if reference_storage is not None else None
-            output = self.pipeline.analyze_logo(data, filename, ref_data)
-            scan_type = "logo"
-        else:
-            raise ValidationError("Unsupported image scan kind.")
-        return self._persist(scan_type, filename, filename, user_id, user_ip, output)
-
-    def scan_video(self, file_storage, user_id: Optional[int] = None, user_ip: Optional[str] = None) -> Dict[str, Any]:
-        filename = validate_upload_filename(file_storage.filename, "video", self.pipeline.config)
-        data = file_storage.read()
-        validate_upload_size(len(data), "video", self.pipeline.config)
-        if not verify_video_bytes(data, Path(filename).suffix.lower()):
-            raise ValidationError("Uploaded file is not a valid video.")
-        output = self.pipeline.analyze_video(data, filename)
-        return self._persist("video", filename, filename, user_id, user_ip, output)

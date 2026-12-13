@@ -138,46 +138,6 @@ def scan_url():
     return jsonify(result), 200
 
 
-@bp.post("/scan/image")
-@login_required
-@rate_limit(limit=10, window=60)
-def scan_image():
-    file = request.files.get("file")
-    if file is None:
-        return jsonify({"error": "Image file is required"}), 400
-    kind = request.form.get("kind", "image")
-    if kind not in {"image", "qr", "logo"}:
-        return jsonify({"error": "kind must be image, qr, or logo"}), 400
-    reference = request.files.get("reference") if kind == "logo" else None
-    try:
-        result = _service().scan_image(file, kind=kind, user_id=_user_id(), user_ip=request.remote_addr, reference_storage=reference)
-    except ValidationError as exc:
-        return jsonify({"error": str(exc)}), 400
-    except Exception as exc:
-        current_app.logger.exception("Image scan failed")
-        return jsonify({"error": f"Scan failed: {exc}"}), 500
-    audit(_db(), _user_id(), f"scan_{kind}", file.filename or "")
-    return jsonify(result), 200
-
-
-@bp.post("/scan/video")
-@login_required
-@rate_limit(limit=5, window=120)
-def scan_video():
-    file = request.files.get("file")
-    if file is None:
-        return jsonify({"error": "Video file is required"}), 400
-    try:
-        result = _service().scan_video(file, user_id=_user_id(), user_ip=request.remote_addr)
-    except ValidationError as exc:
-        return jsonify({"error": str(exc)}), 400
-    except Exception as exc:
-        current_app.logger.exception("Video scan failed")
-        return jsonify({"error": f"Scan failed: {exc}"}), 500
-    audit(_db(), _user_id(), "scan_video", file.filename or "")
-    return jsonify(result), 200
-
-
 @bp.get("/scans")
 @login_required
 def scans():

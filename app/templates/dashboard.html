@@ -36,7 +36,6 @@ function renderStats(d) {
     ['Suspicious', c.suspicious || 0],
     ['Malicious', c.malicious || 0],
     ['URL scans', t.url || 0],
-    ['Media scans', (t.image||0)+(t.qr||0)+(t.logo||0)+(t.video||0)],
   ];
   document.getElementById('stats').innerHTML = cards.map(([k,v]) => `<div class="card"><div class="card-k">${k}</div><div class="card-v">${v}</div></div>`).join('');
 }

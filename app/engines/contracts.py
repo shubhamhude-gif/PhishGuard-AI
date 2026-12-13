@@ -1,7 +1,7 @@
 """Shared contracts for PhishGuard AI detection engines.
 
-These dataclasses define the standardized evidence format used by URL,
-multimedia, threat-intelligence, and scoring components. They are intentionally
+These dataclasses define the standardized evidence format used by URL
+detection, threat-intelligence, and scoring components. They are intentionally
 framework-agnostic so engines can be tested without Flask or a database.
 """
 

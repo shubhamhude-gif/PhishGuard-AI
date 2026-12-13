@@ -1,71 +1,27 @@
 {% extends "base.html" %}
 {% block title %}Scan · {{ app_name }}{% endblock %}
 {% block content %}
-<div class="page-head"><h1>Threat scanner</h1><p class="muted">Analyze URLs, QR codes, images, logos, and videos locally.</p></div>
-<div class="tabs" id="scan-tabs">
-  <button class="tab active" data-tab="url">URL</button>
-  <button class="tab" data-tab="qr">QR image</button>
-  <button class="tab" data-tab="image">Image / screenshot</button>
-  <button class="tab" data-tab="logo">Logo similarity</button>
-  <button class="tab" data-tab="video">Video</button>
-</div>
+<div class="page-head"><h1>URL scanner</h1><p class="muted">Analyze a website URL for phishing indicators using AI models and threat intelligence.</p></div>
 <section class="panel">
   <form id="url-form" class="scan-form">
     <label>Website URL<input name="url" placeholder="https://example.com" required></label>
     <button class="btn primary" type="submit">Scan URL</button>
-  </form>
-  <form id="file-form" class="scan-form hidden" enctype="multipart/form-data">
-    <label id="file-label">Upload file<input id="scan-file" name="file" type="file" required></label>
-    <label id="ref-label" class="hidden">Reference logo (optional)<input id="ref-file" name="reference" type="file" accept="image/*"></label>
-    <button class="btn primary" type="submit">Scan file</button>
   </form>
   <div id="scan-status" class="status hidden"></div>
 </section>
 {% endblock %}
 {% block scripts %}
 <script>
-let activeTab = 'url';
-document.querySelectorAll('#scan-tabs .tab').forEach(btn => btn.addEventListener('click', () => {
-  document.querySelectorAll('#scan-tabs .tab').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  activeTab = btn.dataset.tab;
-  document.getElementById('url-form').classList.toggle('hidden', activeTab !== 'url');
-  document.getElementById('file-form').classList.toggle('hidden', activeTab === 'url');
-  const accept = activeTab === 'video' ? '.mp4,.avi,.mov,.mkv' : '.png,.jpg,.jpeg,.gif,.webp';
-  document.getElementById('scan-file').accept = accept;
-  document.getElementById('file-label').firstChild.textContent = activeTab === 'video' ? 'Upload video ' : activeTab === 'logo' ? 'Upload logo/image ' : activeTab === 'qr' ? 'Upload QR image ' : 'Upload image/screenshot ';
-  document.getElementById('ref-label').classList.toggle('hidden', activeTab !== 'logo');
-}));
 document.getElementById('url-form').addEventListener('submit', async (e) => {
   e.preventDefault();
+  const btn = e.target.querySelector('button[type="submit"]');
   const url = e.target.url.value.trim();
-  setStatus('Scanning URL…');
+  btn.disabled = true;
+  setStatus('Scanning URL… AI analysis can take up to a minute on CPU.');
   try {
     const res = await api('/api/v1/scan/url', { method: 'POST', body: JSON.stringify({ url }) });
     location.href = `/result/${res.scan_id}`;
-  } catch (err) { setStatus(err.message, true); }
-});
-document.getElementById('file-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const file = document.getElementById('scan-file').files[0];
-  if (!file) return toast('Choose a file first', 'error');
-  const fd = new FormData();
-  fd.append('file', file);
-  if (activeTab === 'logo') {
-    const ref = document.getElementById('ref-file').files[0];
-    if (ref) fd.append('reference', ref);
-    fd.append('kind', 'logo');
-  } else if (activeTab === 'qr') {
-    fd.append('kind', 'qr');
-  } else {
-    fd.append('kind', 'image');
-  }
-  setStatus('Scanning file…');
-  try {
-    const endpoint = activeTab === 'video' ? '/api/v1/scan/video' : '/api/v1/scan/image';
-    const res = await api(endpoint, { method: 'POST', body: fd });
-    location.href = `/result/${res.scan_id}`;
-  } catch (err) { setStatus(err.message, true); }
+  } catch (err) { setStatus(err.message, true); btn.disabled = false; }
 });
 function setStatus(msg, isError=false) {
   const el = document.getElementById('scan-status');

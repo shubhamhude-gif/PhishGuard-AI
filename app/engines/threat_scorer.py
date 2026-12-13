@@ -11,13 +11,10 @@ from app.engines.contracts import Indicator, ModuleResult, ThreatAnalysisResult
 
 
 DEFAULT_WEIGHTS: Dict[str, float] = {
-    "bert_prediction": 0.30,
-    "url_features": 0.20,
-    "threat_intelligence": 0.20,
+    "bert_prediction": 0.35,
+    "url_features": 0.25,
+    "threat_intelligence": 0.25,
     "local_reputation": 0.15,
-    "ocr_keywords": 0.05,
-    "qr_embedded_url": 0.05,
-    "logo_suspicion": 0.05,
 }
 
 DEFAULT_THRESHOLDS: Dict[str, float] = {
@@ -28,34 +25,6 @@ DEFAULT_THRESHOLDS: Dict[str, float] = {
 DEFAULT_EXPECTED_SIGNALS: Dict[str, List[str]] = {
     "url": [
         "bert_prediction",
-        "url_features",
-        "threat_intelligence",
-        "local_reputation",
-    ],
-    "image": [
-        "url_features",
-        "ocr_keywords",
-        "qr_embedded_url",
-        "threat_intelligence",
-        "local_reputation",
-    ],
-    "qr": [
-        "bert_prediction",
-        "url_features",
-        "threat_intelligence",
-        "local_reputation",
-        "qr_embedded_url",
-    ],
-    "video": [
-        "bert_prediction",
-        "url_features",
-        "ocr_keywords",
-        "qr_embedded_url",
-        "threat_intelligence",
-        "local_reputation",
-    ],
-    "logo": [
-        "logo_suspicion",
         "url_features",
         "threat_intelligence",
         "local_reputation",
@@ -75,10 +44,6 @@ SIGNAL_ALIASES: Dict[str, str] = {
     "local": "local_reputation",
     "local_features": "local_reputation",
     "heuristics": "local_reputation",
-    "ocr": "ocr_keywords",
-    "qr": "qr_embedded_url",
-    "logo": "logo_suspicion",
-    "video": "video_analysis",
 }
 
 UNAVAILABLE_STATUSES = {"failed", "unavailable", "error", "skipped", "timeout"}

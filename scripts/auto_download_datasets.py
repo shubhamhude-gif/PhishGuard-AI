@@ -32,12 +32,10 @@ class AutoDownloader:
     
     def __init__(self):
         self.raw_urls_dir = Path('data/datasets/urls/raw')
-        self.raw_logos_dir = Path('data/datasets/logos/raw')
         self.temp_dir = Path('data/temp_downloads')
         
         # Create directories
         self.raw_urls_dir.mkdir(parents=True, exist_ok=True)
-        self.raw_logos_dir.mkdir(parents=True, exist_ok=True)
         self.temp_dir.mkdir(parents=True, exist_ok=True)
         
         self.max_retries = 3
@@ -224,44 +222,6 @@ class AutoDownloader:
         
         return False
     
-    def download_flickrlogos(self):
-        """Download FlickrLogos-32 dataset."""
-        output_dir = self.raw_logos_dir / 'FlickrLogos-v2'
-        
-        if output_dir.exists():
-            print("\n[OK] FlickrLogos-32 already downloaded")
-            return True
-        
-        print("\n" + "="*70)
-        print("FLICKRLOGOS-32 DATASET")
-        print("="*70)
-        
-        url = "http://www.multimedia-computing.de/flickrlogos/data/FlickrLogos-v2.zip"
-        temp_zip = self.temp_dir / 'flickrlogos.zip'
-        
-        # Download (this is ~200 MB, may take time)
-        print("    [!]  Large file (~200 MB), may take several minutes")
-        if not self.download_with_retry(url, temp_zip, "FlickrLogos-32"):
-            return False
-        
-        # Extract
-        if not self.extract_zip(temp_zip, self.raw_logos_dir):
-            return False
-        
-        # Cleanup
-        temp_zip.unlink()
-        
-        # Verify structure
-        if output_dir.exists():
-            jpg_dir = output_dir / 'classes' / 'jpg'
-            if jpg_dir.exists():
-                brand_count = len([d for d in jpg_dir.iterdir() if d.is_dir()])
-                print(f"    [OK] Found {brand_count} brand folders")
-            return True
-        else:
-            print("    [!]  Extracted folder not found")
-            return False
-    
     def cleanup_temp(self):
         """Clean up temporary downloads."""
         try:
@@ -281,7 +241,6 @@ class AutoDownloader:
             'Tranco': self.raw_urls_dir / 'tranco_top1m.csv',
             'OpenPhish/PhishTank': self.raw_urls_dir / 'phishtank.csv',
             'Mendeley': self.raw_urls_dir / 'mendeley_phishing.csv',
-            'FlickrLogos-32': self.raw_logos_dir / 'FlickrLogos-v2'
         }
         
         success_count = 0
@@ -306,7 +265,6 @@ class AutoDownloader:
         results = {
             'Tranco': self.download_tranco(),
             'OpenPhish': self.download_phishtank(),  # Using OpenPhish as alternative
-            'FlickrLogos-32': self.download_flickrlogos(),
             'Mendeley': self.download_mendeley()
         }
         
@@ -328,8 +286,7 @@ class AutoDownloader:
             print("\n[*] All datasets downloaded successfully!")
             print("\n[-] Next steps:")
             print("    1. python training/prepare_url_dataset.py")
-            print("    2. python training/prepare_logo_dataset.py")
-            print("    3. python training/validate_dataset.py --type all")
+            print("    2. python training/validate_dataset.py")
             return 0
         else:
             print("\n[!]  Some datasets require manual intervention")

@@ -5,14 +5,14 @@ PhishGuard AI - Dataset Validation Script
 This script validates prepared datasets for data quality and prevents data leakage.
 
 Validation checks:
-- No duplicate URLs/images between train/val/test
-- No domain overlap (URL dataset)
+- No duplicate URLs between train/val/test
+- No domain overlap (data leakage prevention)
 - Class distribution balance
-- File integrity (images)
+- URL validity
 - Label consistency
 
 Usage:
-    python training/validate_dataset.py --type [url|logo|all]
+    python training/validate_dataset.py
 
 Author: PhishGuard AI Team
 Date: December 2024
@@ -39,7 +39,6 @@ class DatasetValidator:
     def __init__(self):
         """Initialize the validator."""
         self.url_processed_dir = Path('data/datasets/urls/processed')
-        self.logo_processed_dir = Path('data/datasets/logos/processed')
         
         self.errors = []
         self.warnings = []
@@ -271,99 +270,6 @@ class DatasetValidator:
         except:
             return False
     
-    def validate_logo_dataset(self):
-        """
-        Validate logo dataset.
-        
-        Returns:
-            True if valid, False otherwise
-        """
-        print("\n" + "="*70)
-        print("Logo Dataset Validation")
-        print("="*70)
-        
-        # Check directories exist
-        splits = ['train', 'val', 'test']
-        categories = ['legitimate', 'fake', 'phishing_page']
-        
-        total_images = 0
-        
-        print("\n📊 Dataset Structure:")
-        for split in splits:
-            print(f"\n{split.upper()}:")
-            for category in categories:
-                split_dir = self.logo_processed_dir / split / category
-                
-                if not split_dir.exists():
-                    self.errors.append(f"Directory missing: {split_dir}")
-                    print(f"   ❌ {category}: Directory not found")
-                    continue
-                
-                # Count image files
-                image_files = list(split_dir.glob('*'))
-                image_count = len([f for f in image_files if f.suffix.lower() in ['.jpg', '.jpeg', '.png', '.gif', '.webp']])
-                
-                total_images += image_count
-                print(f"   {category}: {image_count} images")
-                
-                if image_count == 0:
-                    self.warnings.append(f"No images in {split}/{category}")
-        
-        print(f"\n📦 Total Images: {total_images}")
-        
-        if total_images == 0:
-            self.errors.append("No logo images found")
-            return False
-        
-        # Check for image duplicates (by filename)
-        print("\n🔍 Checking for Image Duplicates...")
-        self.check_image_duplicates()
-        
-        return len(self.errors) == 0
-    
-    def check_image_duplicates(self):
-        """
-        Check for duplicate image files across splits.
-        """
-        splits = ['train', 'val', 'test']
-        categories = ['legitimate', 'fake', 'phishing_page']
-        
-        filenames_by_split = {}
-        
-        for split in splits:
-            filenames = set()
-            for category in categories:
-                split_dir = self.logo_processed_dir / split / category
-                if split_dir.exists():
-                    for img_file in split_dir.glob('*'):
-                        if img_file.suffix.lower() in ['.jpg', '.jpeg', '.png', '.gif', '.webp']:
-                            filenames.add(img_file.name)
-            
-            filenames_by_split[split] = filenames
-        
-        # Check overlaps
-        train_val_overlap = filenames_by_split.get('train', set()) & filenames_by_split.get('val', set())
-        train_test_overlap = filenames_by_split.get('train', set()) & filenames_by_split.get('test', set())
-        val_test_overlap = filenames_by_split.get('val', set()) & filenames_by_split.get('test', set())
-        
-        if train_val_overlap:
-            self.errors.append(f"Found {len(train_val_overlap)} duplicate images between train and val")
-            print(f"   ❌ {len(train_val_overlap)} duplicates between train and val")
-        else:
-            print("   ✅ No duplicates between train and val")
-        
-        if train_test_overlap:
-            self.errors.append(f"Found {len(train_test_overlap)} duplicate images between train and test")
-            print(f"   ❌ {len(train_test_overlap)} duplicates between train and test")
-        else:
-            print("   ✅ No duplicates between train and test")
-        
-        if val_test_overlap:
-            self.errors.append(f"Found {len(val_test_overlap)} duplicate images between val and test")
-            print(f"   ❌ {len(val_test_overlap)} duplicates between val and test")
-        else:
-            print("   ✅ No duplicates between val and test")
-    
     def print_summary(self):
         """
         Print validation summary.
@@ -400,22 +306,11 @@ def main():
     """
     Main entry point.
     """
-    parser = argparse.ArgumentParser(description='Validate PhishGuard AI datasets')
-    parser.add_argument('--type', choices=['url', 'logo', 'all'], default='all',
-                       help='Dataset type to validate')
+    parser = argparse.ArgumentParser(description='Validate PhishGuard AI URL dataset')
     args = parser.parse_args()
     
     validator = DatasetValidator()
-    
-    validation_passed = True
-    
-    if args.type in ['url', 'all']:
-        if not validator.validate_url_dataset():
-            validation_passed = False
-    
-    if args.type in ['logo', 'all']:
-        if not validator.validate_logo_dataset():
-            validation_passed = False
+    validation_passed = validator.validate_url_dataset()
     
     # Print summary
     validator.print_summary()

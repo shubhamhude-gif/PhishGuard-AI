@@ -9,7 +9,7 @@ from app.engines.contracts import ThreatAnalysisResult
 
 
 class FakePipeline:
-    config = {"security": {"allowed_image_extensions": [".png"], "allowed_video_extensions": [".mp4"], "max_image_size": 1024, "max_video_size": 1024}}
+    config = {}
 
     def analyze_url(self, url):
         return {
@@ -115,28 +115,10 @@ def test_admin_forbidden_for_regular_user(client):
     assert r.status_code == 403
 
 
-def test_qr_and_logo_uploads_accept_image_extensions(client):
-    """Regression: qr/logo scan kinds must use image extension rules."""
-    from app.security import allowed_extensions, validate_upload_filename
-
-    c, app = client
-    config = app.extensions["scan_service"].pipeline.config
-    for kind in ("qr", "logo"):
-        assert ".png" in allowed_extensions(config, kind)
-        assert validate_upload_filename("code.png", kind, config) == "code.png"
-
-
-def test_video_bytes_verification(tmp_path):
-    """Regression: verify_video_bytes must validate real video content via temp file."""
-    import cv2
-    import numpy as np
-    from app.security import verify_video_bytes
-
-    path = tmp_path / "clip.mp4"
-    vw = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"mp4v"), 10, (160, 120))
-    for _ in range(5):
-        vw.write(np.zeros((120, 160, 3), dtype=np.uint8))
-    vw.release()
-
-    assert verify_video_bytes(path.read_bytes(), ".mp4") is True
-    assert verify_video_bytes(b"not a video", ".mp4") is False
+def test_media_scan_endpoints_removed(client):
+    """Multimedia scanning is out of scope: endpoints must not exist."""
+    c, _ = client
+    c.post("/api/v1/auth/register", json={"username": "gina", "email": "gina@example.com", "password": "password123"})
+    for path in ("/api/v1/scan/image", "/api/v1/scan/video"):
+        r = c.post(path)
+        assert r.status_code == 404, path

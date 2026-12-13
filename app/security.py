@@ -3,19 +3,16 @@
 from __future__ import annotations
 
 import ipaddress
-import os
 import re
 import socket
 import time
 from collections import defaultdict, deque
 from functools import wraps
-from pathlib import Path
-from typing import Any, Callable, Dict, Optional
+from typing import Callable, Dict
 from urllib.parse import urlparse
 
 from flask import abort, request
 from werkzeug.security import check_password_hash, generate_password_hash
-from werkzeug.utils import secure_filename
 
 PASSWORD_MIN_LENGTH = 8
 USERNAME_RE = re.compile(r"^[A-Za-z0-9_.-]{3,50}$")
@@ -100,72 +97,6 @@ def normalize_scan_url(url: str) -> str:
     ):
         raise ValidationError("Private or reserved IP addresses are not accepted.")
     return url
-
-
-def allowed_extensions(config: Dict[str, Any], kind: str) -> set[str]:
-    security = config.get("security", {})
-    if kind in {"image", "qr", "logo"}:
-        return {ext.lower() for ext in security.get("allowed_image_extensions", [])}
-    if kind == "video":
-        return {ext.lower() for ext in security.get("allowed_video_extensions", [])}
-    return set()
-
-
-def validate_upload_filename(filename: str, kind: str, config: Dict[str, Any]) -> str:
-    filename = secure_filename(filename or "")
-    if not filename:
-        raise ValidationError("A valid filename is required.")
-    ext = Path(filename).suffix.lower()
-    allowed = allowed_extensions(config, kind)
-    if ext not in allowed:
-        raise ValidationError(f"File type '{ext or 'unknown'}' is not allowed for {kind} uploads.")
-    return filename
-
-
-def validate_upload_size(size: int, kind: str, config: Dict[str, Any]) -> None:
-    security = config.get("security", {})
-    limit = int(security.get("max_image_size" if kind in {"image", "qr", "logo"} else "max_video_size", 10_000_000))
-    if size <= 0:
-        raise ValidationError("Uploaded file is empty.")
-    if size > limit:
-        raise ValidationError(f"File exceeds the {limit // (1024 * 1024)} MB limit.")
-
-
-def verify_image_bytes(data: bytes) -> bool:
-    try:
-        from PIL import Image
-
-        with Image.open(__import__("io").BytesIO(data)) as img:
-            img.verify()
-        return True
-    except Exception:
-        return False
-
-
-def verify_video_bytes(data: bytes, suffix: str) -> bool:
-    try:
-        import cv2
-        import tempfile
-
-        with tempfile.NamedTemporaryFile(suffix=suffix or ".mp4", delete=False) as tmp:
-            tmp.write(data)
-            tmp_path = tmp.name
-        try:
-            cap = cv2.VideoCapture(tmp_path)
-            opened = cap.isOpened()
-            if opened:
-                # Require at least one decodable frame, not just a valid header.
-                ret, _ = cap.read()
-                opened = bool(ret)
-            cap.release()
-            return opened
-        finally:
-            try:
-                os.unlink(tmp_path)
-            except OSError:
-                pass
-    except Exception:
-        return False
 
 
 class RateLimiter:
